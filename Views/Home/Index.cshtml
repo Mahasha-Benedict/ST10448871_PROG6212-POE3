@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Contract Monthly Claim System";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Contract Monthly Claim System</h1>
+    <p class="lead">Select your role to continue</p>
+
+    <div class="row mt-5">
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"> Lecturer</h5>
+                    <p class="card-text">Submit and track your monthly claims</p>
+                    <a href="@Url.Action("Index", "Lecturer")" class="btn btn-primary">Enter as Lecturer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"> Coordinator</h5>
+                    <p class="card-text">Review and approve submitted claims</p>
+                    <a href="@Url.Action("Coordinator", "Reviewer")" class="btn btn-warning">Enter as Coordinator</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"> Manager</h5>
+                    <p class="card-text">Final approval of coordinator-reviewed claims</p>
+                    <a href="@Url.Action("Manager", "Reviewer")" class="btn btn-success">Enter as Manager</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"> Admin</h5>
+                    <p class="card-text">System administration and reporting</p>
+                    <a href="@Url.Action("Dashboard", "Admin")" class="btn btn-info">Enter as Admin</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-4">Admin Dashboard</h1>
+            <p class="lead">System Administration and Management</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    @if (ViewData["Stats"] != null)
+    {
+        var stats = ViewData["Stats"] as dynamic;
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title">@stats.TotalClaims</h4>
+                                <p class="card-text">Total Claims</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-files" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title">@stats.PendingClaims</h4>
+                                <p class="card-text">Pending Claims</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-clock" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title">@stats.ApprovedClaims</h4>
+                                <p class="card-text">Approved Claims</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 class="card-title">@stats.TotalLecturers</h4>
+                                <p class="card-text">Total Lecturers</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-people" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-graph-up"></i> Reports & Analytics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>Generate system reports and view analytics</p>
+                    <a href="@Url.Action("Reports", "Admin")" class="btn btn-outline-primary">View Reports</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-people"></i> User Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>Manage lecturers, coordinators, and managers</p>
+                    <a href="@Url.Action("ManageUsers", "Admin")" class="btn btn-outline-success">Manage Users</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> System Tools
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>System maintenance and configuration</p>
+                    <button class="btn btn-outline-warning" disabled>Coming Soon</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent System Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        System is running normally. All features are operational.
+                    </div>
+                    <small class="text-muted">
+                        Last updated: @DateTime.Now.ToString("dd MMM yyyy HH:mm")
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

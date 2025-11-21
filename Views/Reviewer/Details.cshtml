@@ -1,0 +1,50 @@
+﻿@{
+    ViewData["Title"] = "Review Claim";
+}
+
+<h1>@ViewData["Title"]</h1>
+<hr />
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Claim #1002 - Dr. Sarah Smith - May 2024</h5>
+        <span class="badge bg-warning text-dark">Submitted</span>
+    </div>
+    <div class="card-body">
+        <!-- Display the claim items from the submission form, in read-only mode -->
+        <h6>Claim Items</h6>
+        <table class="table table-sm">
+            <thead>
+                <tr><th>Date</th><th>Module</th><th>Description</th><th>Hours</th><th>Rate</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>2024-05-10</td><td>DATA6212</td><td>Lecture</td><td>4</td><td>R 1200</td><td>R 4,800.00</td></tr>
+                <tr><td>2024-05-17</td><td>DATA6212</td><td>Lecture</td><td>4</td><td>R 1200</td><td>R 4,800.00</td></tr>
+                <tr><td>2024-05-24</td><td>DATA6212</td><td>Tutorial</td><td>2</td><td>R 800</td><td>R 1,600.00</td></tr>
+                <tr><td>2024-05-31</td><td>DATA6212</td><td>Tutorial</td><td>2</td><td>R 800</td><td>R 1,600.00</td></tr>
+            </tbody>
+            <tfoot>
+                <tr><td colspan="5" class="text-end"><strong>Grand Total:</strong></td><td><strong>R 12,800.00</strong></td></tr>
+            </tfoot>
+        </table>
+
+        <!-- Supporting Documents Section -->
+        <h6 class="mt-4">Supporting Documents</h6>
+        <ul class="list-group">
+            <li class="list-group-item"><a href="#"><i class="bi bi-file-earmark-pdf"></i> timesheet_may_2024_smith.pdf</a></li>
+        </ul>
+
+        <!-- Review Actions -->
+        <h6 class="mt-4">Review Actions</h6>
+        <div class="mb-3">
+            <label for="reviewNotes" class="form-label">Notes (Optional)</label>
+            <textarea class="form-control" id="reviewNotes" rows="3"></textarea>
+        </div>
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-success"><i class="bi bi-check-circle"></i> Approve</button>
+            <button type="button" class="btn btn-danger"><i class="bi bi-x-circle"></i> Reject</button>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="Reviewer" asp-action="Index" class="btn btn-secondary">Back to List</a>

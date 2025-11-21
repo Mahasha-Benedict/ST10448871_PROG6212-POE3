@@ -1,0 +1,122 @@
+﻿@model List<Claim>
+@{
+    ViewData["Title"] = "Lecturer Dashboard";
+}
+
+<h1 class="display-6">Welcome, Dr. Sarah Smith</h1>
+<p class="lead">Track your submitted claims and their current status.</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">@Model.Count</h5>
+                <p class="card-text">Total Claims</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">@Model.Count(c => c.Status == "Submitted")</h5>
+                <p class="card-text">Pending Review</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">@Model.Count(c => c.Status == "ApprovedByManager")</h5>
+                <p class="card-text">Approved</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <h5 class="card-title">@Model.Count(c => c.Status == "Rejected")</h5>
+                <p class="card-text">Rejected</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+    <a class="btn btn-primary" asp-controller="Lecturer" asp-action="Create">
+        <i class="bi bi-plus-circle"></i> Submit New Claim
+    </a>
+</div>
+
+<h2>Your Claims</h2>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h5>No claims submitted yet</h5>
+        <p>Get started by submitting your first monthly claim.</p>
+        <a asp-action="Create" class="btn btn-primary">Submit New Claim</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Period</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model)
+                {
+                    <tr>
+                        <td>@claim.ClaimId</td>
+                        <td>@claim.Month @claim.Year</td>
+                        <td>R @claim.TotalAmount.ToString("N2")</td>
+                        <td>@GetStatusBadge(claim.Status)</td>
+                        <td>@claim.DateSubmitted.ToString("dd MMM yyyy")</td>
+                        <td>@(claim.DateProcessed?.ToString("dd MMM yyyy") ?? "N/A")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@claim.ClaimId" class="btn btn-sm btn-outline-secondary">View Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@functions {
+    Microsoft.AspNetCore.Html.IHtmlContent GetStatusBadge(string status)
+    {
+        var badgeClass = status switch
+        {
+            "Submitted" => "bg-warning",
+            "ApprovedByCoordinator" => "bg-info",
+            "ApprovedByManager" => "bg-success",
+            "Rejected" => "bg-danger",
+            _ => "bg-secondary"
+        };
+
+        var badgeText = status switch
+        {
+            "Submitted" => "Under Review",
+            "ApprovedByCoordinator" => "With Manager",
+            "ApprovedByManager" => "Approved",
+            "Rejected" => "Rejected",
+            _ => status
+        };
+
+        return new Microsoft.AspNetCore.Html.HtmlString($"<span class='badge {badgeClass}'>{badgeText}</span>");
+    }
+}

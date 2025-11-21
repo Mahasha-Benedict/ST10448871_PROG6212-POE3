@@ -1,0 +1,242 @@
+﻿@model CMCS.Models.Claim
+@{
+    ViewData["Title"] = "Submit New Claim";
+}
+
+<h1>Submit New Claim</h1>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" id="claimForm">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Month" class="control-label">Month</label>
+                <select asp-for="Month" class="form-control" required>
+                    <option value="">Select Month</option>
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                </select>
+                <span asp-validation-for="Month" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Year" class="control-label">Year</label>
+                <input asp-for="Year" class="form-control" value="@DateTime.Now.Year" required />
+                <span asp-validation-for="Year" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <h4>Claim Items</h4>
+    <div id="claimItems">
+        <div class="claim-item border p-3 mb-3">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="control-label">Date of Work</label>
+                    <input type="date" name="ClaimItems[0].DateOfWork" class="form-control date-input" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="control-label">Module Code</label>
+                    <input type="text" name="ClaimItems[0].ModuleCode" class="form-control module-input" placeholder="e.g., CS101" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="control-label">Description</label>
+                    <input type="text" name="ClaimItems[0].Description" class="form-control desc-input" required />
+                </div>
+                <div class="col-md-1">
+                    <label class="control-label">Hours</label>
+                    <input type="number" name="ClaimItems[0].HoursWorked" class="form-control hours-input"
+                           step="0.1" min="0.1" max="744" placeholder="0.0" required />
+                </div>
+                <div class="col-md-1">
+                    <label class="control-label">Rate (R)</label>
+                    <input type="number" name="ClaimItems[0].HourlyRate" class="form-control rate-input"
+                           step="0.01" min="1" max="1000" placeholder="0.00" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="control-label">Total (R)</label>
+                    <input type="text" class="form-control total-input" readonly value="0.00" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="addItem" class="btn btn-secondary mb-3">Add Another Item</button>
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Supporting Documents</label>
+                <input type="file" name="files" class="form-control" multiple
+                       accept=".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <small class="form-text text-muted">Allowed files: PDF, DOCX, XLSX (Max 5MB each)</small>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Claim Summary</h5>
+                    <div class="row">
+                        <div class="col-6">Total Items:</div>
+                        <div class="col-6"><strong id="totalItems">1</strong></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">Grand Total:</div>
+                        <div class="col-6"><strong id="grandTotal">R 0.00</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">Submit Claim</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        // Auto-calculation function
+        function calculateItemTotal(item) {
+            const hours = parseFloat(item.querySelector('.hours-input').value) || 0;
+            const rate = parseFloat(item.querySelector('.rate-input').value) || 0;
+            const total = hours * rate;
+            item.querySelector('.total-input').value = total.toFixed(2);
+            updateGrandTotal();
+        }
+
+        // Update grand total
+        function updateGrandTotal() {
+            let grandTotal = 0;
+            document.querySelectorAll('.claim-item').forEach(item => {
+                const total = parseFloat(item.querySelector('.total-input').value) || 0;
+                grandTotal += total;
+            });
+            document.getElementById('grandTotal').textContent = 'R ' + grandTotal.toFixed(2);
+            document.getElementById('totalItems').textContent = document.querySelectorAll('.claim-item').length;
+        }
+
+        // Add new claim item
+        document.getElementById('addItem').addEventListener('click', function () {
+            const itemsContainer = document.getElementById('claimItems');
+            const index = itemsContainer.children.length;
+
+            const newItem = document.createElement('div');
+            newItem.className = 'claim-item border p-3 mb-3';
+            newItem.innerHTML = `
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="control-label">Date of Work</label>
+                        <input type="date" name="ClaimItems[${index}].DateOfWork" class="form-control date-input" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="control-label">Module Code</label>
+                        <input type="text" name="ClaimItems[${index}].ModuleCode" class="form-control module-input" placeholder="e.g., CS101" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="control-label">Description</label>
+                        <input type="text" name="ClaimItems[${index}].Description" class="form-control desc-input" required />
+                    </div>
+                    <div class="col-md-1">
+                        <label class="control-label">Hours</label>
+                        <input type="number" name="ClaimItems[${index}].HoursWorked" class="form-control hours-input"
+                               step="0.1" min="0.1" max="744" placeholder="0.0" required />
+                    </div>
+                    <div class="col-md-1">
+                        <label class="control-label">Rate (R)</label>
+                        <input type="number" name="ClaimItems[${index}].HourlyRate" class="form-control rate-input"
+                               step="0.01" min="1" max="1000" placeholder="0.00" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="control-label">Total (R)</label>
+                        <input type="text" class="form-control total-input" readonly value="0.00" />
+                    </div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm mt-2 remove-item">Remove</button>
+            `;
+
+            itemsContainer.appendChild(newItem);
+
+            // Add event listeners for new item
+            const hoursInput = newItem.querySelector('.hours-input');
+            const rateInput = newItem.querySelector('.rate-input');
+
+            hoursInput.addEventListener('input', () => calculateItemTotal(newItem));
+            rateInput.addEventListener('input', () => calculateItemTotal(newItem));
+
+            // Add remove functionality
+            newItem.querySelector('.remove-item').addEventListener('click', function() {
+                if (itemsContainer.children.length > 1) {
+                    itemsContainer.removeChild(newItem);
+                    reindexItems();
+                    updateGrandTotal();
+                }
+            });
+        });
+
+        // Add event listeners to existing inputs
+        document.querySelectorAll('.claim-item').forEach(item => {
+            const hoursInput = item.querySelector('.hours-input');
+            const rateInput = item.querySelector('.rate-input');
+
+            hoursInput.addEventListener('input', () => calculateItemTotal(item));
+            rateInput.addEventListener('input', () => calculateItemTotal(item));
+
+            // Calculate initial values
+            calculateItemTotal(item);
+        });
+
+        function reindexItems() {
+            const items = document.querySelectorAll('.claim-item');
+            items.forEach((item, index) => {
+                item.querySelectorAll('input[name]').forEach(input => {
+                    const name = input.getAttribute('name');
+                    input.setAttribute('name', name.replace(/ClaimItems\[\d+\]/, `ClaimItems[${index}]`));
+                });
+            });
+        }
+
+        // Enhanced validation
+        document.getElementById('claimForm').addEventListener('submit', function(e) {
+            let isValid = true;
+            const items = document.querySelectorAll('.claim-item');
+
+            items.forEach((item, index) => {
+                const hours = parseFloat(item.querySelector('.hours-input').value);
+                const rate = parseFloat(item.querySelector('.rate-input').value);
+                const date = item.querySelector('.date-input').value;
+                const module = item.querySelector('.module-input').value;
+
+                if (!date || !module || isNaN(hours) || isNaN(rate)) {
+                    isValid = false;
+                    alert(`Please complete all fields in item ${index + 1}`);
+                }
+
+                if (hours < 0.1 || hours > 744) {
+                    isValid = false;
+                    alert(`Hours must be between 0.1 and 744 in item ${index + 1}`);
+                }
+
+                if (rate < 1 || rate > 1000) {
+                    isValid = false;
+                    alert(`Hourly rate must be between R1 and R1000 in item ${index + 1}`);
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+    </script>
+}

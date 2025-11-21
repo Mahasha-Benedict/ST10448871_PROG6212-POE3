@@ -1,0 +1,65 @@
+﻿@model List<CMCS.Models.Claim>
+@{
+    ViewData["Title"] = "Coordinator Dashboard";
+}
+
+<h1>Programme Coordinator Dashboard</h1>
+<p class="lead">Review and approve claims submitted by lecturers.</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h5>No pending claims for review</h5>
+        <p>There are currently no claims awaiting coordinator approval.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Lecturer</th>
+                    <th>Period</th>
+                    <th>Total Amount</th>
+                    <th>Submitted</th>
+                    <th>Documents</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model)
+                {
+                    <tr>
+                        <td>@claim.ClaimId</td>
+                        <td>@claim.Lecturer?.FirstName @claim.Lecturer?.LastName</td>
+                        <td>@claim.Month @claim.Year</td>
+                        <td>R @claim.TotalAmount.ToString("N2")</td>
+                        <td>@claim.DateSubmitted.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (claim.SupportingDocuments.Any())
+                            {
+                                <span class="badge bg-success">@claim.SupportingDocuments.Count files</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">No files</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Review" asp-route-id="@claim.ClaimId" asp-route-fromRole="Coordinator"
+                               class="btn btn-sm btn-primary">Review</a>
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

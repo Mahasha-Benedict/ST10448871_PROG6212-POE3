@@ -1,0 +1,71 @@
+﻿@using CMCS.Models
+@model List<Claim>
+@{
+    ViewData["Title"] = "Manager Dashboard";
+}
+
+<h1>Academic Manager Dashboard</h1>
+<p class="lead">Final approval for claims approved by Programme Coordinator.</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h5>No claims awaiting final approval</h5>
+        <p>There are currently no claims that have been approved by coordinators and are ready for final manager approval.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Lecturer</th>
+                    <th>Period</th>
+                    <th>Total Amount</th>
+                    <th>Approved By Coordinator</th>
+                    <th>Documents</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model)
+                {
+                    <tr>
+                        <td>@claim.ClaimId</td>
+                        <td>@claim.Lecturer?.FirstName @claim.Lecturer?.LastName</td>
+                        <td>@claim.Month @claim.Year</td>
+                        <td>R @claim.TotalAmount.ToString("N2")</td>
+                        <td>@claim.ProcessedByCoordinator?.FirstName @claim.ProcessedByCoordinator?.LastName</td>
+                        <td>
+                            @if (claim.SupportingDocuments.Any())
+                            {
+                                <span class="badge bg-success">@claim.SupportingDocuments.Count files</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">No files</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Review" asp-route-id="@claim.ClaimId" asp-route-fromRole="Manager"
+                               class="btn btn-sm btn-primary">Review & Final Approval</a>
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

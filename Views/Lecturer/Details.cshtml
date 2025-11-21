@@ -1,0 +1,175 @@
+﻿@model CMCS.Models.Claim
+@{
+    ViewData["Title"] = "Claim Details";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1>Claim Details</h1>
+            <hr />
+
+            <div class="card">
+                <div class="card-header">
+                    <h4>Claim #@Model.ClaimId - @Model.Month @Model.Year</h4>
+                    <span class="badge @GetStatusBadgeClass(Model.Status)">@Model.Status</span>
+                </div>
+                <div class="card-body">
+                    <!-- Claim Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Claim Information</h5>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Lecturer:</th>
+                                    <td>@Model.Lecturer?.FirstName @Model.Lecturer?.LastName</td>
+                                </tr>
+                                <tr>
+                                    <th>Period:</th>
+                                    <td>@Model.Month @Model.Year</td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td><span class="badge @GetStatusBadgeClass(Model.Status)">@Model.Status</span></td>
+                                </tr>
+                                <tr>
+                                    <th>Submitted:</th>
+                                    <td>@Model.DateSubmitted.ToString("dd MMM yyyy HH:mm")</td>
+                                </tr>
+                                @if (Model.DateProcessed.HasValue)
+                                {
+                                    <tr>
+                                        <th>Processed:</th>
+                                        <td>@Model.DateProcessed.Value.ToString("dd MMM yyyy HH:mm")</td>
+                                    </tr>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                                {
+                                    <tr>
+                                        <th>Rejection Reason:</th>
+                                        <td class="text-danger">@Model.RejectionReason</td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Approval Information</h5>
+                            <table class="table table-sm">
+                                @if (Model.ProcessedByCoordinator != null)
+                                {
+                                    <tr>
+                                        <th>Coordinator:</th>
+                                        <td>@Model.ProcessedByCoordinator.FirstName @Model.ProcessedByCoordinator.LastName</td>
+                                    </tr>
+                                }
+                                @if (Model.ProcessedByManager != null)
+                                {
+                                    <tr>
+                                        <th>Manager:</th>
+                                        <td>@Model.ProcessedByManager.FirstName @Model.ProcessedByManager.LastName</td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <th>Total Amount:</th>
+                                    <td class="fw-bold fs-5 text-success">R @Model.TotalAmount.ToString("N2")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Claim Items -->
+                    <h5>Claim Items</h5>
+                    @if (Model.ClaimItems != null && Model.ClaimItems.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Module</th>
+                                        <th>Description</th>
+                                        <th>Hours</th>
+                                        <th>Rate (R)</th>
+                                        <th>Total (R)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ClaimItems)
+                                    {
+                                        <tr>
+                                            <td>@item.DateOfWork.ToString("dd MMM yyyy")</td>
+                                            <td>@item.ModuleCode</td>
+                                            <td>@item.Description</td>
+                                            <td>@item.HoursWorked</td>
+                                            <td>@item.HourlyRate.ToString("N2")</td>
+                                            <td>@item.LineTotal.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-active">
+                                        <td colspan="5" class="text-end fw-bold">Grand Total:</td>
+                                        <td class="fw-bold">R @Model.TotalAmount.ToString("N2")</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            No claim items found for this claim.
+                        </div>
+                    }
+
+                    <!-- Supporting Documents -->
+                    <h5 class="mt-4">Supporting Documents</h5>
+                    @if (Model.SupportingDocuments != null && Model.SupportingDocuments.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var document in Model.SupportingDocuments)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="bi bi-file-earmark"></i>
+                                        @document.OriginalFileName
+                                        <small class="text-muted">(@document.UploadDate.ToString("dd MMM yyyy HH:mm"))</small>
+                                    </div>
+                                    <a href="@Url.Action("DownloadFile", "Lecturer", new { documentId = document.DocumentId })"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-download"></i> Download
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            No supporting documents uploaded for this claim.
+                        </div>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a href="@Url.Action("Index", "Lecturer")" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Claims
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "Submitted" => "bg-warning",
+            "ApprovedByCoordinator" => "bg-info",
+            "ApprovedByManager" => "bg-success",
+            "Rejected" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

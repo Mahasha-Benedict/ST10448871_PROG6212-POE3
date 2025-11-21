@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CMCS</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: #2c3e50 !important;
+        }
+        .nav-link {
+            font-weight: 500;
+        }
+        .role-badge {
+            font-size: 0.75rem;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-calculator-fill"></i> CMCS
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Lecturer" asp-action="Index">
+                                <i class="bi bi-person"></i> Lecturer Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Reviewer" asp-action="Coordinator">
+                                <i class="bi bi-clipboard-check"></i> Coordinator
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Reviewer" asp-action="Manager">
+                                <i class="bi bi-award"></i> Manager
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">
+                                <i class="bi bi-gear"></i> Admin
+                            </a>
+                        </li>
+                    </ul>
+                    <div class="navbar-nav">
+                        <!-- Current Role Indicator -->
+                        <span class="navbar-text me-3">
+                            <i class="bi bi-person-badge"></i>
+                            <span class="role-badge badge bg-light text-dark">
+                                @if (Context.Request.Path.ToString().Contains("Lecturer"))
+                                {
+                                    <text>Lecturer Role</text>
+                                }
+                                else if (Context.Request.Path.ToString().Contains("Coordinator"))
+                                {
+                                    <text>Coordinator Role</text>
+                                }
+                                else if (Context.Request.Path.ToString().Contains("Manager"))
+                                {
+                                    <text>Manager Role</text>
+                                }
+                                else if (Context.Request.Path.ToString().Contains("Admin"))
+                                {
+                                    <text>Admin Role</text>
+                                }
+                                else
+                                {
+                                    <text>Select Role</text>
+                                }
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-light mt-5">
+        <div class="container py-3">
+            <div class="row">
+                <div class="col-md-6">
+                    &copy; 2024 - Contract Monthly Claim System (CMCS)
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <small>Streamlining Academic Claim Management</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- jQuery for enhanced functionality -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        $(document).ready(function() {
+            setTimeout(function() {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+
+        // Add active class to current page nav item
+        $(document).ready(function() {
+            var currentUrl = window.location.href;
+            $('.navbar-nav .nav-link').each(function() {
+                if (currentUrl.indexOf($(this).attr('href')) > -1) {
+                    $(this).addClass('active');
+                    $(this).append(' <span class="visually-hidden">(current)</span>');
+                }
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
